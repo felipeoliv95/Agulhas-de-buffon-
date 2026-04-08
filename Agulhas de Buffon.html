@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agulha de Buffon - Estudo Completo</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f0f2f5 0%, #e9ecef 100%);
+            padding: 20px;
+            margin: 0;
+        }
+        
+        /* Navegação por abas */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            background: #e9ecef;
+            border: none;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #495057;
+        }
+        .tab-btn:hover {
+            background: #dee2e6;
+            transform: translateY(-2px);
+        }
+        .tab-btn.active {
+            background: #339af0;
+            color: white;
+            box-shadow: 0 4px 12px rgba(51,154,240,0.3);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Estilos gerais */
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h2 {
+            color: #1a1a2e;
+            margin-top: 0;
+            border-bottom: 3px solid #339af0;
+            display: inline-block;
+            padding-bottom: 8px;
+        }
+        
+        .intro-problema {
+            background: #f8f9fa;
+            border-left: 6px solid #339af0;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: justify;
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #2c3e50;
+            border-radius: 0 12px 12px 0;
+        }
+        
+        .destaque-caso {
+            background: #fff4e6;
+            border: 2px dashed #ff922b;
+            padding: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+            color: #d9480f;
+            border-radius: 8px;
+        }
+        
+        canvas {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .slider-group {
+            text-align: left;
+        }
+        
+        label {
+            font-weight: bold;
+            color: #495057;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: #339af0;
+        }
+        
+        .visibility-controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 20px;
+            background: #e7f5ff;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            flex-wrap: wrap;
+        }
+        
+        .visibility-controls label {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            color: #1864ab;
+            gap: 8px;
+        }
+        
+        .math-card {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #fdfdfd;
+            border: 1px solid #eee;
+        }
+        
+        .formula-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            font-family: 'Consolas', monospace;
+            font-size: 1.8em;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .status-alert {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.4em;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-align: center;
+        }
+        
+        .status-corta {
+            background-color: #fa5252;
+            color: white;
+            border: 2px solid #c92a2a;
+        }
+        
+        .status-nao-corta {
+            background-color: #40c057;
+            color: white;
+            border: 2px solid #2b8a3e;
+        }
+        
+        .val-d { color: #339af0; }
+        .val-lim { color: #e67e22; }
+        
+        .grid-sim {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .math-explanation {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e7f5ff;
+            border: 2px solid #339af0;
+            border-radius: 10px;
+            color: #1864ab;
+            font-size: 1.1em;
+            text-align: center;
+        }
+        
+        .flex-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .math-panel {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 6px solid #339af0;
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .formula-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid #eee;
+            text-align: center;
+        }
+        
+        .result-card {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            background: #e7f5ff;
+            border: 2px solid #339af0;
+            font-size: 1.1em;
+            color: #1c7ed6;
+            text-align: center;
+        }
+        
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .dashboard {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #dee2e6;
+            text-align: left;
+        }
+        
+        .stat-box {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 5px solid #339af0;
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .stat-value {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #212529;
+        }
+        
+        .pi-estimate {
+            background: #e7f5ff;
+            border: 2px solid #339af0;
+            color: #1c7ed6;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        .pi-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            display: block;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        
+        button {
+            padding: 10px 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .btn-manual { background-color: #adb5bd; color: white; }
+        .btn-manual:hover { background-color: #868e96; transform: scale(1.02); }
+        .btn-auto { background-color: #5c7cfa; color: white; min-width: 150px; }
+        .btn-reset { background-color: #fa5252; color: white; }
+        .running { background-color: #fab005 !important; }
+        .btn-preset { background-color: #e9ecef; color: #495057; border: 1px solid #ced4da; }
+        .active-preset { background-color: #339af0 !important; color: white !important; }
+        
+        .calc-panel {
+            background: #f1f3f5;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: left;
+            height: 400px;
+            overflow-y: auto;
+        }
+        
+        .formula-line {
+            font-family: 'Consolas', monospace;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+            color: #495057;
+        }
+        
+        .total-destaque {
+            font-size: 1.3em;
+            color: #1971c2;
+            font-weight: bold;
+            border-top: 2px solid #adb5bd;
+            margin-top: 15px;
+            padding-top: 10px;
+        }
+        
+        .highlight {
+            color: #e67e22;
+            font-weight: bold;
+        }
+        
+        .document-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+        }
+        
+        .problem-text {
+            background-color: #e7f5ff;
+            border: 1px solid #c8e6f0;
+            border-radius: 8px;
+            padding: 20px;
+            font-style: italic;
+            font-size: 1.15em;
+            color: #0c346a;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .step-card {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-left: 5px solid #339af0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .step-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.1em;
+            color: #495057;
+        }
+        
+        .info-badge {
+            background: #e7f5ff;
+            color: #004085;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            border: 1px solid #b3d7ff;
+            text-align: center;
+        }
+        
+        @media (max-width: 800px) {
+            .layout, .grid-sim, .flex-row {
+                grid-template-columns: 1fr;
+                flex-direction: column;
+            }
+            .formula-container {
+                font-size: 1.2em;
+            }
+            .tab-btn {
+                padding: 8px 14px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>✧ Agulha de Buffon ✧</h2>
+    <p style="color: #666; margin-bottom: 20px;"> Demonstração voltada ao ensino médio - Professor: Felipe Oliveira </p>
+    
+    <!-- Abas -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab0">📐 Probabilidade Geométrica</button>
+        <button class="tab-btn" data-tab="tab1">📍 Fase 1: Geometria</button>
+        <button class="tab-btn" data-tab="tab2">📊 Fase 2: Gráfico θ×D</button>
+        <button class="tab-btn" data-tab="tab3">🧮 Fase 3: Integral</button>
+        <button class="tab-btn" data-tab="tab4">📈 Fase 4: Soma de Riemann</button>
+        <button class="tab-btn" data-tab="tab5">🎮 Fase 5: Simulador</button>
+        <button class="tab-btn" data-tab="tab6">📐 Fase 6: Generalização α≤β</button>
+        <button class="tab-btn" data-tab="tab7">📝 Fase 7: Formalização</button>
+    </div>
+    
+    <!-- ==================== TABELA 0: Probabilidade Geométrica ==================== -->
+    <div id="tab0" class="tab-content active">
+        <div class="document-card">
+            <h2>Probabilidade com Geometria</h2>
+
+            <div class="problem-text">
+                "Considere \(\Omega\) como um quadrado de lado 2, e \(A\) o círculo de raio 1 inscrito nesse quadrado. Qual a probabilidade de se escolher um ponto aleatoriamente no quadrado de modo que ele também pertença ao círculo?"
+            </div>
+
+            <div class="flex-row">
+                <div style="text-align: center; flex: 1;">
+                    <canvas id="canvasConcreto" width="280" height="310"></canvas>
+                </div>
+
+                <div style="flex: 1; min-width: 280px;">
+                    <div class="formula-box">
+                        \[ P = \frac{\text{Área}(A)}{\text{Área}(\Omega)} = \frac{\pi \cdot 1^2}{2^2} = \frac{\pi}{4} \]
+                    </div>
+                    <ul>
+                        <li>Razão aproximada: <span class="highlight">0,7854</span></li>
+                        <li>Probabilidade: <span class="highlight">78,54%</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                <h3>Generalização para qualquer raio \(r\)</h3>
+                
+                <div class="flex-row">
+                    <div style="flex: 1; min-width: 280px;">
+                        <div class="formula-box">
+                            \[ \text{Área}(A) = \pi \cdot r^2 \quad \text{e} \quad \text{Área}(\Omega) = (2r)^2 = 4r^2 \]
+                        </div>
+                        <div class="formula-box">
+                            \[ P = \frac{\pi \cdot r^2}{4 \cdot r^2} \]
+                        </div>
+                        <div class="formula-box" style="font-size: 1.5em;">
+                            \[ P = \frac{\pi}{4} \]
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; flex: 1;">
+                        <canvas id="canvasGeral" width="280" height="310"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ==================== TABELA 1: Geometria da Agulha ==================== -->
+    <div id="tab1" class="tab-content">
+        <h2>Geometria das Agulhas de Buffon</h2>
+        
+        <div class="intro-problema">
+            Uma agulha de comprimento \(\alpha\) é derrubada em uma superfície plana, na qual retas paralelas separadas por \(\beta\) unidades, com \(\alpha \le \beta\), foram desenhadas. Determine a probabilidade de a agulha interceptar uma das retas.
+            <div class="destaque-caso">⚠️ Analisando o caso particular onde \(\alpha = \beta = 1\)</div>
+        </div>
+
+        <div class="visibility-controls">
+            <label><input type="checkbox" id="checkAlfa" checked> Agulha \((\alpha)\)</label>
+            <label><input type="checkbox" id="checkProj" checked> Projeção \((\alpha/2 \operatorname{sen}(\theta))\)</label>
+            <label><input type="checkbox" id="checkBeta" checked> Distância \((\beta)\)</label>
+        </div>
+
+        <canvas id="canvas1" width="800" height="400"></canvas>
+
+        <div class="controls">
+            <div class="slider-group">
+                <label>Posição do Centro (D): <span id="y-txt1">0.500</span></label>
+                <input type="range" id="ySlider1" min="0" max="1" step="0.001" value="0.500">
+            </div>
+            <div class="slider-group">
+                <label>Ângulo (&theta;): <span id="a-txt1">42°</span></label>
+                <input type="range" id="aSlider1" min="0" max="180" step="1" value="42">
+            </div>
+        </div>
+
+        <div class="math-card">
+            <div class="condicao-texto">Condição Matemática de Corte: <b>D &le; \(\frac{1}{2}\) &times; sen(\(\theta\))</b></div>
+            <div class="formula-container">
+                <span id="d-val1" class="val-d">0.500</span>
+                <span id="operador1">&gt;</span>
+                <span id="lim-val1" class="val-lim">0.335</span>
+            </div>
+            <div id="alert-box1" class="status-alert">---</div>
+        </div>
+    </div>
+    
+    <!-- ==================== TABELA 2 ==================== -->
+    <div id="tab2" class="tab-content">
+        <h2>Fase 2: Gráfico θ × D</h2>
+        <div class="grid-sim">
+            <div>
+                <label>Visão Geométrica</label>
+                <canvas id="needleCanvas" width="500" height="350"></canvas>
+            </div>
+            <div>
+                <label>Visão Gráfica (θ, D)</label>
+                <canvas id="graphCanvas" width="400" height="350"></canvas>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="slider-group">
+                <label>Posição do Centro (Y): <span id="y-txt2">0.500</span></label>
+                <input type="range" id="ySlider2" min="0" max="1" step="0.001" value="0.500">
+            </div>
+            <div class="slider-group">
+                <label>Ângulo (&theta;): <span id="a-txt2">42°</span></label>
+                <input type="range" id="aSlider2" min="0" max="180" step="1" value="42">
+            </div>
+        </div>
+
+        <div class="math-explanation">
+            💡 <b>Interpretação:</b> A região azul representa a condição matemática <b>D ≤ ½ sen(θ)</b>.
+        </div>
+
+        <div id="alert-box2" class="status-alert">---</div>
+    </div>
+    
+    <!-- ==================== TABELA 3 ==================== -->
+    <div id="tab3" class="tab-content">
+        <h2>Fase 3: A Formalização Matemática</h2>
+        <p>A probabilidade é a razão entre a área de sucesso e a área total do retângulo.</p>
+
+        <div class="flex-row">
+            <div class="canvas-container">
+                <canvas id="areaCanvas" width="450" height="350"></canvas>
+                <p>Espaço de Fases (Ângulo vs Distância)</p>
+            </div>
+
+            <div class="math-panel">
+                <b>1. Área de Sucesso (Azul):</b>
+                <div class="formula-box">
+                    \[ \text{Area}_{\text{azul}} = \int_{0}^{\pi} \frac{1}{2} \text{sen}(\theta) d\theta = 1 \]
+                </div>
+
+                <b>2. Área Total (Retângulo):</b>
+                <div class="formula-box">
+                    \[ \text{Area}_{\text{total}} = \pi \times \frac{1}{2} = \frac{\pi}{2} \]
+                </div>
+
+                <b>3. Razão de Probabilidade (P):</b>
+                <div class="formula-box">
+                    \[ P = \frac{\text{Area}_{\text{azul}}}{\text{Area}_{\text{total}}} = \frac{1}{\pi/2} = \frac{2}{\pi} \]
+                </div>
+            </div>
+        </div>
+
+        <div class="result-card">
+            <div>A probabilidade teórica de cruzamento é:</div>
+            <div class="formula-final">
+                \[ P = \frac{2}{\pi} \approx 0,6366 \text{ (63,66%)} \]
+            </div>
+            <div>Estimativa de Pi:</div>
+            <div class="formula-final">
+                \[ \pi \approx \frac{2 \times \text{Total de Agulhas}}{\text{Total de Cruzamentos}} \]
+            </div>
+        </div>
+    </div>
+    
+    <!-- ==================== TABELA 4 ==================== -->
+    <div id="tab4" class="tab-content">
+        <h2>Demonstração Numérica da Integral</h2>
+        <p>Somatório das Áreas dos Retângulos: &sum; (Base &times; Altura)</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <canvas id="riemannCanvas" width="500" height="400"></canvas>
+
+            <div class="calc-panel" id="calcPanel">
+                <h4 style="margin-top:0">Cálculo das Fatias:</h4>
+                <div id="lines-container"></div>
+                <div class="total-destaque" id="total-area">Soma Total: 0.000</div>
+            </div>
+        </div>
+
+        <div class="controls" style="margin-top: 20px;">
+            <div class="slider-group">
+                <label><b>Número de Retângulos (n):</b> <span id="slices-txt" style="color:#1971c2; font-size:1.2em">10</span></label>
+                <input type="range" id="slicesSlider" min="2" max="100" value="10">
+            </div>
+        </div>
+
+        <div class="math-explanation">
+            <b>Observação para o Aluno:</b>
+            <p>Cada linha no painel ao lado representa a área de um retângulo azul: &Delta;&theta; &times; f(&theta;<sub>i</sub>). </p>
+            <p>Note que quanto maior o <b>n</b> (mais fatias), a Soma Total se aproxima de <span class="highlight">1.000</span>, que é o valor exato da área sob a curva (a Integral).</p>
+        </div>
+    </div>
+    
+    <!-- ==================== TABELA 5 ==================== -->
+    <div id="tab5" class="tab-content">
+        <h2>Simulador de Buffon: Manual e Automático</h2>
+        
+        <div class="layout">
+            <div>
+                <canvas id="gameCanvas" width="600" height="400"></canvas>
+                
+                <div style="background: #fff; padding: 15px; border-radius: 10px; border: 1px solid #eee; margin-top: 15px;">
+                    <div style="margin-bottom:15px">
+                        <label><b>Tamanho da Agulha (\(\alpha\)):</b></label><br>
+                        <button id="p1" class="btn-preset active-preset" onclick="setRatioSim(1.0, 'p1')">\(\alpha = \beta\)</button>
+                        <button id="p2" class="btn-preset" onclick="setRatioSim(0.5, 'p2')">\(\alpha = 1/2 \beta\)</button>
+                        <button id="p3" class="btn-preset" onclick="setRatioSim(0.25, 'p3')">\(\alpha = 1/4 \beta\)</button>
+                    </div>
+
+                    <div class="slider-group">
+                        <label>Velocidade Auto: <b><span id="speedTxtSim">500</span></b> agulhas/ciclo</label><br>
+                        <input type="range" id="speedSliderSim" min="1" max="1000" value="500">
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn-manual" onclick="dropNeedlesSim(1)">+1</button>
+                        <button class="btn-manual" onclick="dropNeedlesSim(100)">+100</button>
+                        <button class="btn-manual" onclick="dropNeedlesSim(1000)">+1000</button>
+                        <button id="btnAutoSim" class="btn-auto" onclick="toggleAutoSim()">Iniciar Auto-Simulação</button>
+                        <button class="btn-reset" onclick="resetGameSim()">Reiniciar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard">
+                <div class="stat-box">
+                    <div class="stat-label">N (Total) / C (Cruzamentos)</div>
+                    <div class="stat-value"><span id="total-n-sim">0</span> / <span id="total-c-sim" style="color: #fa5252;">0</span></div>
+                </div>
+                
+                <div class="stat-box" style="border-left-color: #40c057;">
+                    <div class="stat-label">Probabilidade Experimental (C/N)</div>
+                    <div id="prob-exp-sim" class="stat-value">0.00%</div>
+                    <div id="formula-text-sim" style="font-size: 0.9em; color: #1c7ed6; margin-top: 8px; font-weight: bold;">
+                        No caso \(\alpha = \beta\): \(P = \frac{2}{\pi}\)
+                    </div>
+                </div>
+
+                <div class="pi-estimate">
+                    <span class="stat-label">Valor de \(\pi\) estimado</span>
+                    <span id="pi-val-sim" class="pi-value">---</span>
+                    <div style="font-size: 0.8em; margin-top: 8px;">
+                        <span id="pi-formula-sim">$$\pi \approx \frac{2 \cdot N}{C}$$</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ==================== TABELA 6 ==================== -->
+    <div id="tab6" class="tab-content">
+        <h2>Demonstração do caso (\(\alpha\))≤(\(\beta\))</h2>
+        
+        <div class="intro-problema" style="background:#fff4e6; border:2px dashed #ff922b;">
+            ⚠️ Analisando o caso geral onde o comprimento da agulha (\(\alpha\)) é menor ou igual à distância entre as retas (\(\beta\)).
+        </div>
+
+        <div class="visibility-controls" style="background:#f8f9fa;">
+            <label style="display:inline; cursor:pointer;">
+                <input type="checkbox" id="checkShowAlfa" checked> Exibir rótulo do tamanho total (\(\alpha\))
+            </label>
+        </div>
+        
+        <div class="grid-sim">
+            <div>
+                <label>1. Visão Geométrica (Agulha \(\alpha\) e Linhas \(\beta\))</label>
+                <canvas id="needleCanvasGen" width="550" height="400"></canvas>
+            </div>
+            <div>
+                <label>2. Espaço de Fases (\(\theta \times D\))</label>
+                <canvas id="graphCanvasGen" width="450" height="400"></canvas>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="slider-group">
+                <label>Comprimento da Agulha (\(\alpha\))</label>
+                <input type="range" id="alfaSlider" min="0.1" max="1.0" step="0.01" value="1.00">
+            </div>
+            <div class="slider-group">
+                <label>Ângulo da Agulha (\(\theta\)): <span id="atxtGen">88°</span></label>
+                <input type="range" id="aSliderGen" min="0" max="180" value="88">
+            </div>
+            <div class="slider-group">
+                <label>Distância do Centro (D): <span id="dtxtGen">0.500</span></label>
+                <input type="range" id="dSliderGen" min="0" max="0.5" step="0.001" value="0.500">
+            </div>
+        </div>
+
+        <div class="result-card" style="margin-top:20px;">
+            Resultado: <span id="status-badge" style="display:inline-block; padding:5px 15px; border-radius:20px;">---</span> | 
+            <b>Condição de Corte: D &le; (\(\alpha/2\)) sen(\(\theta\))</b>
+        </div>
+    </div>
+    
+    <!-- ==================== TABELA 7 ==================== -->
+    <div id="tab7" class="tab-content">
+        <h2>Fase 7: Formalização Analítica Detalhada</h2>
+        <div class="info-badge">Condição de Agulha Curta: \(\alpha \le \beta\)</div>
+
+        <div class="flex-row">
+            <div>
+                <canvas id="integralCanvasGen" width="500" height="400"></canvas>
+                <p style="margin-top: 10px; color: #666;">Espaço de Fases (\(\theta \times D\))</p>
+            </div>
+
+            <div class="math-panel">
+                <div class="step-card">
+                    <h3>1. Área sob a curva (Sucesso):</h3>
+                    <div class="formula-box">
+                        \[ A_{azul} = \int_{0}^{\pi} \frac{\alpha}{2} \operatorname{sen}(\theta) d\theta = \alpha \]
+                    </div>
+                </div>
+
+                <div class="step-card" style="border-left-color: #fa5252;">
+                    <h3>2. Área do Retângulo (Total):</h3>
+                    <div class="formula-box">
+                        \[ A_{total} = \pi \times \frac{\beta}{2} = \frac{\pi\beta}{2} \]
+                    </div>
+                </div>
+
+                <div class="step-card" style="border-left-color: #40c057;">
+                    <h3>3. Probabilidade Teórica (P):</h3>
+                    <div class="formula-box">
+                        \[ P = \frac{A_{azul}}{A_{total}} = \frac{2\alpha}{\pi\beta} \]
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls" style="margin-top:20px;">
+            <div class="slider-group">
+                <label>Comprimento da Agulha (\(\alpha\))</label>
+                <input type="range" id="alfaSliderGen" min="50" max="250" value="150">
+            </div>
+            <div class="slider-group">
+                <label>Distância entre Linhas (\(\beta\))</label>
+                <input type="range" id="betaSliderGen" min="250" max="450" value="300">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== FUNÇÃO DE TROCAR ABA ====================
+    const tabs = document.querySelectorAll('.tab-btn');
+    const contents = document.querySelectorAll('.tab-content');
+    
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const tabId = tab.getAttribute('data-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            contents.forEach(c => c.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+            if (window.MathJax) MathJax.typeset();
+        });
+    });
+    
+    // ==================== TABELA 0 ====================
+    function drawProbabilidade(id, rLabel, lLabel) {
+        const ctx = document.getElementById(id).getContext('2d');
+        const size = 220, r = size / 2, c = 140, yC = 130;
+        ctx.clearRect(0, 0, 280, 310);
+        ctx.strokeStyle = "#fa5252"; ctx.lineWidth = 4;
+        ctx.strokeRect(c - r, yC - r, size, size);
+        ctx.beginPath(); ctx.arc(c, yC, r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(51, 154, 240, 0.15)"; ctx.fill();
+        ctx.strokeStyle = "#339af0"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "#fa5252"; ctx.font = "bold 22px serif"; ctx.fillText("Ω", c - r + 8, yC - r + 24);
+        ctx.fillStyle = "#1e3799"; ctx.fillText("A", c - 10, yC - 10);
+        ctx.strokeStyle = "#333"; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(c, yC); ctx.lineTo(c+r, yC); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = "#333"; ctx.font = "italic 16px serif"; ctx.fillText(rLabel, c + 30, yC - 5);
+        const cotY = yC + r + 20; ctx.strokeStyle = "#fa5252"; ctx.beginPath(); ctx.moveTo(c-r, cotY); ctx.lineTo(c+r, cotY); ctx.stroke();
+        ctx.moveTo(c-r, cotY-5); ctx.lineTo(c-r, cotY+5); ctx.moveTo(c+r, cotY-5); ctx.lineTo(c+r, cotY+5); ctx.stroke();
+        ctx.textAlign = "center"; ctx.fillText(lLabel, c, cotY + 20);
+    }
+    drawProbabilidade('canvasConcreto', 'r = 1', 'L = 2');
+    drawProbabilidade('canvasGeral', 'r', 'L = 2r');
+    
+    // ==================== TABELA 1 ====================
+    const canvas1 = document.getElementById('canvas1');
+    const ctx1 = canvas1.getContext('2d');
+    const ySlider1 = document.getElementById('ySlider1');
+    const aSlider1 = document.getElementById('aSlider1');
+    const checkAlfa = document.getElementById('checkAlfa');
+    const checkProj = document.getElementById('checkProj');
+    const checkBeta = document.getElementById('checkBeta');
+    
+    const UNIT = 300;
+    const lineTop1 = 50;
+    const lineBot1 = 350;
+    
+    function drawArrow(ctx, x1, y1, x2, y2, color) {
+        const head = 10; const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.strokeStyle = color; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI/6), y2 - head * Math.sin(angle - Math.PI/6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI/6), y2 - head * Math.sin(angle + Math.PI/6)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x1, y1);
+        ctx.lineTo(x1 + head * Math.cos(angle - Math.PI/6), y1 + head * Math.sin(angle - Math.PI/6));
+        ctx.lineTo(x1 + head * Math.cos(angle + Math.PI/6), y1 + head * Math.sin(angle + Math.PI/6)); ctx.stroke();
+    }
+    
+    function drawTab1() {
+        ctx1.clearRect(0, 0, 800, 400);
+        const yPerc = parseFloat(ySlider1.value);
+        const thetaDeg = parseInt(aSlider1.value);
+        const thetaRad = (thetaDeg * Math.PI) / 180;
+        const cX = canvas1.width / 2;
+        const cY = lineTop1 + (yPerc * UNIT);
+        const isUpper = yPerc <= 0.5;
+        const D = isUpper ? yPerc : 1 - yPerc;
+        const refY = isUpper ? lineTop1 : lineBot1;
+        const limit = 0.5 * Math.sin(thetaRad);
+        const cruzou = D <= (limit + 0.000001);
+        
+        ctx1.lineWidth = 4; ctx1.strokeStyle = "#333"; ctx1.beginPath();
+        ctx1.moveTo(50, lineTop1); ctx1.lineTo(750, lineTop1);
+        ctx1.moveTo(50, lineBot1); ctx1.lineTo(750, lineBot1);
+        ctx1.stroke();
+        
+        const xEnd = cX + (UNIT/2) * Math.cos(thetaRad);
+        const yEnd = cY - (UNIT/2) * Math.sin(thetaRad);
+        const xStart = cX - (UNIT/2) * Math.cos(thetaRad);
+        const yStart = cY + (UNIT/2) * Math.sin(thetaRad);
+        
+        ctx1.fillStyle = "rgba(230, 126, 34, 0.25)";
+        ctx1.beginPath(); ctx1.moveTo(cX, cY); ctx1.lineTo(xEnd, cY); ctx1.lineTo(xEnd, yEnd); ctx1.fill();
+        ctx1.setLineDash([4, 4]); ctx1.strokeStyle = "#7f8c8d"; ctx1.lineWidth = 2;
+        ctx1.beginPath(); ctx1.moveTo(cX, cY); ctx1.lineTo(xEnd, cY); ctx1.lineTo(xEnd, yEnd); ctx1.stroke();
+        ctx1.setLineDash([]);
+        
+        ctx1.strokeStyle = "#e67e22"; ctx1.lineWidth = 2;
+        ctx1.beginPath(); ctx1.arc(cX, cY, 35, -thetaRad, 0, thetaRad > 0); ctx1.stroke();
+        ctx1.fillStyle = "#e67e22"; ctx1.font = "italic 18px serif";
+        ctx1.fillText("θ", cX + 40, cY - 10);
+        
+        ctx1.lineWidth = 6; ctx1.strokeStyle = cruzou ? "#fa5252" : "#40c057";
+        ctx1.beginPath(); ctx1.moveTo(xStart, yStart); ctx1.lineTo(xEnd, yEnd); ctx1.stroke();
+        ctx1.fillStyle = "#000"; ctx1.beginPath(); ctx1.arc(cX, cY, 5, 0, Math.PI * 2); ctx1.fill();
+        
+        const corD = isUpper ? "#339af0" : "#ae3ec9";
+        drawArrow(ctx1, cX - 150, cY, cX - 150, refY, corD);
+        
+        ctx1.font = "bold 15px Arial"; ctx1.fillStyle = "#333";
+        ctx1.fillText("1/2", (cX + xEnd)/2 - 10, (cY + yEnd)/2 - 10);
+        
+        if (checkProj.checked) {
+            ctx1.fillStyle = "#e67e22"; ctx1.font = "bold 16px Arial";
+            ctx1.fillText("1/2 sen(θ)", xEnd + 12, (cY + yEnd)/2);
+        }
+        
+        if (checkAlfa.checked) {
+            const offset = 30;
+            const xO = -offset * Math.sin(thetaRad);
+            const yO = -offset * Math.cos(thetaRad);
+            drawArrow(ctx1, xStart + xO, yStart + yO, xEnd + xO, yEnd + yO, "rgba(127, 140, 141, 0.8)");
+            ctx1.fillStyle = "#333"; ctx1.font = "bold 18px 'Times New Roman'";
+            ctx1.fillText("(α = 1)", (xStart+xEnd)/2 + xO - 25, (yStart+yEnd)/2 + yO - 10);
+        }
+        
+        if (checkBeta.checked) {
+            drawArrow(ctx1, 770, lineTop1, 770, lineBot1, "#333");
+            ctx1.fillStyle = "#333"; ctx1.font = "bold 18px Arial";
+            ctx1.fillText("β = 1", 725, (lineTop1 + lineBot1)/2);
+        }
+        
+        ctx1.fillStyle = corD; ctx1.font = "bold 16px Arial";
+        ctx1.fillText("D = " + D.toFixed(3), cX - 235, (cY + refY)/2);
+        
+        document.getElementById('y-txt1').innerText = yPerc.toFixed(3);
+        document.getElementById('a-txt1').innerText = thetaDeg + "°";
+        document.getElementById('d-val1').innerText = D.toFixed(3);
+        document.getElementById('lim-val1').innerText = limit.toFixed(3);
+        
+        const operadorEl = document.getElementById('operador1');
+        const alertBox = document.getElementById('alert-box1');
+        if (cruzou) {
+            operadorEl.innerText = " ≤ "; alertBox.innerText = "✧ CORTOU VISUALMENTE ✧"; alertBox.className = "status-alert status-corta";
+        } else {
+            operadorEl.innerText = " > "; alertBox.innerText = "✧ NÃO CORTOU ✧"; alertBox.className = "status-alert status-nao-corta";
+        }
+    }
+    
+    [ySlider1, aSlider1, checkAlfa, checkProj, checkBeta].forEach(el => el.oninput = drawTab1);
+    drawTab1();
+    
+    // ==================== TABELA 2 ====================
+    const nCanvas = document.getElementById('needleCanvas');
+    const gCanvas = document.getElementById('graphCanvas');
+    const nCtx = nCanvas.getContext('2d');
+    const gCtx = gCanvas.getContext('2d');
+    const ySlider2 = document.getElementById('ySlider2');
+    const aSlider2 = document.getElementById('aSlider2');
+    
+    const L = 300, DIST = 300, lineTop2 = 25, lineBot2 = 325;
+    
+    function drawArrowCtx(ctx, x1, y1, x2, y2, color) {
+        const head = 10; const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.strokeStyle = color; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI/6), y2 - head * Math.sin(angle - Math.PI/6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI/6), y2 - head * Math.sin(angle + Math.PI/6)); ctx.stroke();
+    }
+    
+    function drawTab2() {
+        const yPerc = parseFloat(ySlider2.value);
+        const thetaDeg = parseInt(aSlider2.value);
+        const thetaRad = (thetaDeg * Math.PI) / 180;
+        const cX = nCanvas.width / 2;
+        const cY = lineTop2 + (yPerc * DIST);
+        const isUpper = yPerc <= 0.5;
+        const D = isUpper ? yPerc : 1 - yPerc;
+        const refY = isUpper ? lineTop2 : lineBot2;
+        const limit = 0.5 * Math.sin(thetaRad);
+        const cruzou = D <= (limit + 0.000001);
+        
+        nCtx.clearRect(0, 0, 500, 350);
+        nCtx.lineWidth = 4; nCtx.strokeStyle = "#333";
+        nCtx.beginPath(); nCtx.moveTo(20, lineTop2); nCtx.lineTo(480, lineTop2);
+        nCtx.moveTo(20, lineBot2); nCtx.lineTo(480, lineBot2); nCtx.stroke();
+        
+        const xEnd = cX + (L/2) * Math.cos(thetaRad);
+        const yEnd = cY - (L/2) * Math.sin(thetaRad);
+        const xStart = cX - (L/2) * Math.cos(thetaRad);
+        const yStart = cY + (L/2) * Math.sin(thetaRad);
+        
+        nCtx.fillStyle = "rgba(230, 126, 34, 0.1)";
+        nCtx.beginPath(); nCtx.moveTo(cX, cY); nCtx.lineTo(xEnd, cY); nCtx.lineTo(xEnd, yEnd); nCtx.fill();
+        nCtx.setLineDash([3, 3]); nCtx.strokeStyle = "#95a5a6";
+        nCtx.beginPath(); nCtx.moveTo(cX, cY); nCtx.lineTo(xEnd, cY); nCtx.lineTo(xEnd, yEnd); nCtx.stroke();
+        nCtx.setLineDash([]);
+        
+        nCtx.fillStyle = "#333"; nCtx.font = "bold 14px Arial";
+        nCtx.fillText("1/2", (cX + xEnd)/2 - 5, (cY + yEnd)/2 - 10);
+        nCtx.fillStyle = "#e67e22";
+        nCtx.fillText("1/2 sen(θ)", xEnd + 5, (cY + yEnd)/2);
+        
+        nCtx.strokeStyle = "#e67e22"; nCtx.lineWidth = 2;
+        nCtx.beginPath(); nCtx.arc(cX, cY, 30, -thetaRad, 0, thetaRad > 0); nCtx.stroke();
+        nCtx.fillStyle = "#e67e22"; nCtx.font = "italic 16px serif";
+        nCtx.fillText("θ", cX + 35, cY - 5);
+        
+        nCtx.lineWidth = 5; nCtx.strokeStyle = cruzou ? "#fa5252" : "#40c057";
+        nCtx.beginPath(); nCtx.moveTo(xStart, yStart); nCtx.lineTo(xEnd, yEnd); nCtx.stroke();
+        nCtx.fillStyle = "#000"; nCtx.beginPath(); nCtx.arc(cX, cY, 4, 0, Math.PI * 2); nCtx.fill();
+        
+        const corD2 = isUpper ? "#339af0" : "#ae3ec9";
+        drawArrowCtx(nCtx, cX - 120, cY, cX - 120, refY, corD2);
+        nCtx.fillStyle = corD2; nCtx.fillText("D = " + D.toFixed(3), cX - 200, (cY + refY)/2);
+        
+        gCtx.clearRect(0, 0, 400, 350);
+        const padL = 60, gW = 310, gH = 250, baseline = 300;
+        gCtx.fillStyle = "rgba(51, 154, 240, 0.3)";
+        gCtx.beginPath(); gCtx.moveTo(padL, baseline);
+        for(let x=0; x<=gW; x++) {
+            let th = (x/gW) * Math.PI;
+            let y = Math.sin(th) * gH;
+            gCtx.lineTo(padL + x, baseline - y);
+        }
+        gCtx.lineTo(padL + gW, baseline); gCtx.fill();
+        gCtx.strokeStyle = "#1e3799"; gCtx.lineWidth = 3;
+        gCtx.beginPath();
+        for(let x=0; x<=gW; x++) {
+            let th = (x/gW) * Math.PI;
+            let y = Math.sin(th) * gH;
+            if(x === 0) gCtx.moveTo(padL + x, baseline - y);
+            else gCtx.lineTo(padL + x, baseline - y);
+        }
+        gCtx.stroke();
+        
+        gCtx.fillStyle = "#1864ab"; gCtx.font = "bold 15px Arial"; gCtx.textAlign = "center";
+        gCtx.fillText("D ≤ ½ sen(θ)", padL + gW/2, baseline - 50);
+        
+        gCtx.strokeStyle = "#eee"; gCtx.lineWidth = 1;
+        for(let i=1; i<=5; i++) {
+            let y = baseline - (i/5) * gH;
+            gCtx.beginPath(); gCtx.moveTo(padL, y); gCtx.lineTo(padL+gW, y); gCtx.stroke();
+            gCtx.fillStyle = "#888"; gCtx.font = "12px Arial";
+            gCtx.fillText((i/10).toFixed(1), padL - 30, y + 5);
+        }
+        
+        const ticks = [{p:0,l:"0"},{p:0.25,l:"π/4"},{p:0.5,l:"π/2"},{p:0.75,l:"3π/4"},{p:1,l:"π"}];
+        ticks.forEach(t => {
+            let x = padL + t.p * gW;
+            gCtx.beginPath(); gCtx.moveTo(x, baseline); gCtx.lineTo(x, baseline-gH); gCtx.stroke();
+            gCtx.fillStyle = "#000"; gCtx.font = "14px Arial";
+            gCtx.fillText(t.l, x - 10, baseline + 25);
+        });
+        
+        gCtx.strokeStyle = "#000"; gCtx.lineWidth = 2;
+        gCtx.beginPath(); gCtx.moveTo(padL, 20); gCtx.lineTo(padL, baseline); gCtx.lineTo(padL+gW+10, baseline); gCtx.stroke();
+        gCtx.fillStyle = "#000"; gCtx.font = "bold 16px Arial";
+        gCtx.fillText("D", padL - 10, 20); gCtx.fillText("θ", padL+gW+15, baseline + 5);
+        
+        const pX = padL + (thetaDeg / 180) * gW;
+        const pY = baseline - (D / 0.5) * gH;
+        gCtx.fillStyle = cruzou ? "#fa5252" : "#40c057";
+        gCtx.beginPath(); gCtx.arc(pX, pY, 9, 0, Math.PI * 2); gCtx.fill();
+        gCtx.strokeStyle = "black"; gCtx.lineWidth = 2; gCtx.stroke();
+        
+        document.getElementById('y-txt2').innerText = yPerc.toFixed(3);
+        document.getElementById('a-txt2').innerText = thetaDeg + "°";
+        const alertBox2 = document.getElementById('alert-box2');
+        alertBox2.innerText = cruzou ? "✧ CORTOU! ✧" : "✧ NÃO CORTOU ✧";
+        alertBox2.className = "status-alert " + (cruzou ? "status-corta" : "status-nao-corta");
+    }
+    
+    ySlider2.oninput = drawTab2;
+    aSlider2.oninput = drawTab2;
+    drawTab2();
+    
+    // ==================== TABELA 3 ====================
+    function iniciarTab3() {
+        const canvas = document.getElementById('areaCanvas');
+        const ctx = canvas.getContext('2d');
+        const pad = 50, w = 350, h = 250, baseline = 300;
+        ctx.clearRect(0, 0, 450, 350);
+        ctx.fillStyle = "rgba(240, 240, 240, 0.5)";
+        ctx.fillRect(pad, baseline - h, w, h);
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = "#fa5252";
+        ctx.strokeRect(pad, baseline - h, w, h);
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#339af0";
+        ctx.beginPath();
+        ctx.moveTo(pad, baseline);
+        for (let x = 0; x <= w; x++) {
+            let th = (x / w) * Math.PI;
+            let y = Math.sin(th) * h;
+            ctx.lineTo(pad + x, baseline - y);
+        }
+        ctx.lineTo(pad + w, baseline);
+        ctx.fill();
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pad, 20); ctx.lineTo(pad, baseline); ctx.lineTo(pad + w + 20, baseline);
+        ctx.stroke();
+        ctx.fillStyle = "#000";
+        ctx.font = "bold 14px Arial";
+        ctx.fillText("0", pad - 10, baseline + 20);
+        ctx.fillText("π", pad + w - 5, baseline + 20);
+        ctx.fillText("1/2", pad - 30, baseline - h + 5);
+        ctx.fillText("Area = 1", pad + w/2 - 20, baseline - h/2);
+    }
+    iniciarTab3();
+    
+    // ==================== TABELA 4 ====================
+    const riemannCanvas = document.getElementById('riemannCanvas');
+    const riemannCtx = riemannCanvas.getContext('2d');
+    const slicesSlider = document.getElementById('slicesSlider');
+    const linesContainer = document.getElementById('lines-container');
+    const totalDisplay = document.getElementById('total-area');
+    const padR = 60, gWR = riemannCanvas.width - padR * 2, gHR = 300, baselineR = riemannCanvas.height - padR - 20;
+    
+    function drawTab4() {
+        riemannCtx.clearRect(0, 0, riemannCanvas.width, riemannCanvas.height);
+        const n = parseInt(slicesSlider.value);
+        document.getElementById('slices-txt').innerText = n;
+        let somaAcumulada = 0;
+        linesContainer.innerHTML = "";
+        
+        riemannCtx.strokeStyle = "#f0f0f0"; riemannCtx.lineWidth = 1;
+        for(let i=1; i<=5; i++) {
+            let y = baselineR - (i/5) * gHR;
+            riemannCtx.beginPath(); riemannCtx.moveTo(padR, y); riemannCtx.lineTo(padR + gWR, y); riemannCtx.stroke();
+        }
+        
+        const dx_math = Math.PI / n;
+        const dx_pixels = gWR / n;
+        
+        for(let i = 0; i < n; i++) {
+            let thetaMid = ((i + 0.5) / n) * Math.PI;
+            let altura_math = 0.5 * Math.sin(thetaMid);
+            let area_retangulo = dx_math * altura_math;
+            somaAcumulada += area_retangulo;
+            let xPos = padR + (i * dx_pixels);
+            let hVisual = altura_math * (gHR / 0.5);
+            riemannCtx.fillStyle = "rgba(51, 154, 240, 0.7)";
+            riemannCtx.strokeStyle = "#1864ab";
+            riemannCtx.lineWidth = n > 50 ? 0.5 : 1;
+            riemannCtx.fillRect(xPos, baselineR - hVisual, dx_pixels, hVisual);
+            if(n < 60) riemannCtx.strokeRect(xPos, baselineR - hVisual, dx_pixels, hVisual);
+            if (n <= 50) {
+                const p = document.createElement('div');
+                p.className = "formula-line";
+                p.innerHTML = `Ret ${i+1}: ${dx_math.toFixed(3)} × ${altura_math.toFixed(3)} = <b>${area_retangulo.toFixed(4)}</b>`;
+                linesContainer.appendChild(p);
+            }
+        }
+        if (n > 50) linesContainer.innerHTML = "<p><i>(Muitas fatias para listar...)</i></p>";
+        totalDisplay.innerHTML = `Soma Total: <span class="highlight">${somaAcumulada.toFixed(4)}</span>`;
+        
+        riemannCtx.strokeStyle = "#000"; riemannCtx.lineWidth = 2;
+        riemannCtx.beginPath(); riemannCtx.moveTo(padR, 20); riemannCtx.lineTo(padR, baselineR); riemannCtx.lineTo(riemannCanvas.width - 20, baselineR); riemannCtx.stroke();
+        riemannCtx.font = "12px Arial"; riemannCtx.fillStyle = "#000"; riemannCtx.textAlign = "right";
+        for(let i=0; i<=5; i++) {
+            let val = (i/10).toFixed(1);
+            let y = baselineR - (i/5) * gHR;
+            riemannCtx.fillText(val === "0.5" ? "0.5" : val, padR - 10, y + 4);
+        }
+        riemannCtx.textAlign = "center";
+        const markersR = [{label:"0",pos:0},{label:"π/4",pos:0.25},{label:"π/2",pos:0.5},{label:"3π/4",pos:0.75},{label:"π",pos:1}];
+        markersR.forEach(m => {
+            let x = padR + m.pos * gWR;
+            riemannCtx.fillText(m.label, x, baselineR + 20);
+        });
+    }
+    slicesSlider.oninput = drawTab4;
+    drawTab4();
+    
+    // ==================== TABELA 5: SIMULADOR ====================
+    const simCanvas = document.getElementById('gameCanvas');
+    const simCtx = simCanvas.getContext('2d');
+    const speedSliderSim = document.getElementById('speedSliderSim');
+    const speedTxtSim = document.getElementById('speedTxtSim');
+    
+    let totalNSim = 0, totalCSim = 0, autoIntervalSim = null;
+    let currentRatioSim = 1.0;
+    const BETA_SIM = 80;
+    
+    function initBoardSim() {
+        simCtx.clearRect(0, 0, simCanvas.width, simCanvas.height);
+        simCtx.strokeStyle = "#000000"; simCtx.lineWidth = 2;
+        for (let y = 0; y <= simCanvas.height; y += BETA_SIM) {
+            simCtx.beginPath(); simCtx.moveTo(0, y); simCtx.lineTo(simCanvas.width, y); simCtx.stroke();
+        }
+    }
+    
+    window.setRatioSim = function(val, btnId) {
+        currentRatioSim = val;
+        document.querySelectorAll('#tab5 .btn-preset').forEach(b => b.classList.remove('active-preset'));
+        document.getElementById(btnId).classList.add('active-preset');
+        const formulaText = document.getElementById('formula-text-sim');
+        const piFormula = document.getElementById('pi-formula-sim');
+        if (val === 1.0) {
+            formulaText.innerHTML = "No caso \\(\\alpha = \\beta\\): \\(P = \\frac{2}{\\pi}\\)";
+            piFormula.innerHTML = "$$\\pi \\approx \\frac{2 \\cdot N}{C}$$";
+        } else {
+            const frac = val === 0.5 ? "1/2" : "1/4";
+            formulaText.innerHTML = `No caso \\(\\alpha = ${frac}\\beta\\): \\(P = \\frac{2 \\cdot ${frac}}{\\pi} = \\frac{1}{${val === 0.5 ? "\\pi" : "2\\pi"}}\\)`;
+            piFormula.innerHTML = `$$\\pi \\approx \\frac{2 \\cdot ${val} \\cdot N}{C}$$`;
+        }
+        if (window.MathJax) MathJax.typeset();
+        resetGameSim();
+    };
+    
+    function dropNeedlesSim(count) {
+        const alfa = currentRatioSim * BETA_SIM;
+        if (totalNSim % 8000 < count) initBoardSim();
+        for (let i = 0; i < count; i++) {
+            const d = Math.random() * (BETA_SIM / 2);
+            const theta = Math.random() * (Math.PI / 2);
+            const h = (alfa / 2) * Math.sin(theta);
+            const crossed = d <= h;
+            if (crossed) totalCSim++;
+            totalNSim++;
+            if (count <= 1000) {
+                const xVis = Math.random() * simCanvas.width;
+                const yVis = Math.random() * simCanvas.height;
+                const thetaVis = Math.random() * Math.PI;
+                const x1 = xVis - (alfa/2) * Math.cos(thetaVis);
+                const y1 = yVis - (alfa/2) * Math.sin(thetaVis);
+                const x2 = xVis + (alfa/2) * Math.cos(thetaVis);
+                const y2 = yVis + (alfa/2) * Math.sin(thetaVis);
+                simCtx.beginPath(); simCtx.lineWidth = 1.2;
+                simCtx.strokeStyle = crossed ? "rgba(250, 82, 82, 0.8)" : "rgba(64, 192, 87, 0.4)";
+                simCtx.moveTo(x1, y1); simCtx.lineTo(x2, y2); simCtx.stroke();
+            }
+        }
+        updateStatsSim();
+    }
+    
+    function updateStatsSim() {
+        document.getElementById('total-n-sim').innerText = totalNSim.toLocaleString();
+        document.getElementById('total-c-sim').innerText = totalCSim.toLocaleString();
+        if (totalNSim > 0) {
+            const pExp = totalCSim / totalNSim;
+            document.getElementById('prob-exp-sim').innerText = (pExp * 100).toFixed(2) + "%";
+            if (totalCSim > 0) {
+                const piEst = (2 * currentRatioSim * totalNSim) / totalCSim;
+                document.getElementById('pi-val-sim').innerText = piEst.toFixed(6);
+            }
+        }
+    }
+    
+    window.toggleAutoSim = function() {
+        const btn = document.getElementById('btnAutoSim');
+        if (autoIntervalSim) {
+            clearInterval(autoIntervalSim); autoIntervalSim = null;
+            btn.innerText = "Iniciar Auto-Simulação"; btn.classList.remove('running');
+        } else {
+            btn.innerText = "Pausar Simulação"; btn.classList.add('running');
+            autoIntervalSim = setInterval(() => dropNeedlesSim(parseInt(speedSliderSim.value)), 50);
+        }
+    };
+    
+    window.resetGameSim = function() {
+        if(autoIntervalSim) window.toggleAutoSim();
+        totalNSim = 0; totalCSim = 0;
+        document.getElementById('pi-val-sim').innerText = "---";
+        document.getElementById('prob-exp-sim').innerText = "0.00%";
+        updateStatsSim(); initBoardSim();
+    };
+    
+    speedSliderSim.oninput = () => speedTxtSim.innerText = speedSliderSim.value;
+    initBoardSim();
+    
+    // ==================== TABELA 6 ====================
+    const nCanvasGen = document.getElementById('needleCanvasGen');
+    const gCanvasGen = document.getElementById('graphCanvasGen');
+    const nCtxGen = nCanvasGen.getContext('2d');
+    const gCtxGen = gCanvasGen.getContext('2d');
+    const alfaSlider = document.getElementById('alfaSlider');
+    const aSliderGen = document.getElementById('aSliderGen');
+    const dSliderGen = document.getElementById('dSliderGen');
+    const checkShowAlfa = document.getElementById('checkShowAlfa');
+    const BETA_PX = 280, lineTopGen = 60;
+    
+    function drawArrowGen(ctx, x1, y1, x2, y2, color) {
+        const head = 12; const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.strokeStyle = color; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI/6), y2 - head * Math.sin(angle - Math.PI/6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI/6), y2 - head * Math.sin(angle + Math.PI/6));
+        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x1, y1);
+        ctx.lineTo(x1 + head * Math.cos(angle - Math.PI/6), y1 + head * Math.sin(angle - Math.PI/6));
+        ctx.lineTo(x1 + head * Math.cos(angle + Math.PI/6), y1 + head * Math.sin(angle + Math.PI/6)); ctx.stroke();
+    }
+    
+    function drawTab6() {
+        const alfaRel = parseFloat(alfaSlider.value);
+        const thetaDeg = parseInt(aSliderGen.value);
+        const thetaRad = (thetaDeg * Math.PI) / 180;
+        const dRel = parseFloat(dSliderGen.value);
+        const ALFA_PX = alfaRel * BETA_PX;
+        const cX = nCanvasGen.width / 2;
+        const cY = lineTopGen + (dRel * BETA_PX);
+        const alcanceMaximoRel = (alfaRel / 2) * Math.sin(thetaRad);
+        const cruzou = dRel <= (alcanceMaximoRel + 0.0000001);
+        document.getElementById('atxtGen').innerText = thetaDeg + "°";
+        document.getElementById('dtxtGen').innerText = dRel.toFixed(3);
+        const badge = document.getElementById('status-badge');
+        badge.innerText = cruzou ? "Cortou!" : "Não Cortou";
+        badge.style.backgroundColor = cruzou ? "#fa5252" : "#40c057";
+        badge.style.color = "white";
+        badge.style.padding = "5px 15px";
+        badge.style.borderRadius = "20px";
+        
+        nCtxGen.clearRect(0,0,550,400);
+        nCtxGen.lineWidth = 4; nCtxGen.strokeStyle = "#212529";
+        nCtxGen.beginPath(); nCtxGen.moveTo(70, lineTopGen); nCtxGen.lineTo(520, lineTopGen); nCtxGen.stroke();
+        nCtxGen.beginPath(); nCtxGen.moveTo(70, lineTopGen + BETA_PX); nCtxGen.lineTo(520, lineTopGen + BETA_PX); nCtxGen.stroke();
+        
+        drawArrowGen(nCtxGen, 50, lineTopGen, 50, lineTopGen + BETA_PX, "#adb5bd");
+        nCtxGen.fillStyle = "#495057"; nCtxGen.font = "bold 20px serif";
+        nCtxGen.fillText("β", 30, lineTopGen + BETA_PX/2 + 7);
+        
+        const xE = cX + (ALFA_PX/2) * Math.cos(thetaRad);
+        const yE = cY - (ALFA_PX/2) * Math.sin(thetaRad);
+        const xS = cX - (ALFA_PX/2) * Math.cos(thetaRad);
+        const yS = cY + (ALFA_PX/2) * Math.sin(thetaRad);
+        
+        nCtxGen.fillStyle = "rgba(230, 126, 34, 0.25)";
+        nCtxGen.beginPath(); nCtxGen.moveTo(cX, cY); nCtxGen.lineTo(xE, cY); nCtxGen.lineTo(xE, yE); nCtxGen.closePath(); nCtxGen.fill();
+        nCtxGen.strokeStyle = "rgba(230, 126, 34, 0.8)"; nCtxGen.lineWidth = 2;
+        nCtxGen.beginPath(); nCtxGen.moveTo(cX, cY); nCtxGen.lineTo(xE, cY); nCtxGen.lineTo(xE, yE); nCtxGen.stroke();
+        nCtxGen.fillStyle = "#333"; nCtxGen.font = "bold 15px Arial";
+        nCtxGen.fillText("α/2", (cX + xE)/2 - 10, (cY + yE)/2 - 10);
+        nCtxGen.fillStyle = "#e67e22";
+        nCtxGen.fillText("(α/2) sen(θ)", xE + 8, (cY + yE)/2);
+        nCtxGen.lineWidth = 6; nCtxGen.lineCap = "round";
+        nCtxGen.strokeStyle = cruzou ? "#fa5252" : "#40c057";
+        nCtxGen.beginPath(); nCtxGen.moveTo(xS, yS); nCtxGen.lineTo(xE, yE); nCtxGen.stroke();
+        if (checkShowAlfa.checked) {
+            nCtxGen.fillStyle = "#212529"; nCtxGen.font = "bold 18px serif";
+            nCtxGen.fillText("α", cX - 25, cY + 5);
+        }
+        nCtxGen.strokeStyle = "#e67e22"; nCtxGen.lineWidth = 2;
+        nCtxGen.beginPath(); nCtxGen.arc(cX, cY, 40, -thetaRad, 0, false); nCtxGen.stroke();
+        nCtxGen.font = "italic 18px serif"; nCtxGen.fillText("θ", cX + 45, cY - 10);
+        nCtxGen.fillStyle = "#000"; nCtxGen.beginPath(); nCtxGen.arc(cX, cY, 5, 0, Math.PI*2); nCtxGen.fill();
+        drawArrowGen(nCtxGen, cX - 180, cY, cX - 180, lineTopGen, "#339af0");
+        nCtxGen.fillStyle = "#339af0"; nCtxGen.font = "bold 18px Arial";
+        nCtxGen.fillText("D", cX - 205, (cY + lineTopGen)/2);
+        
+        gCtxGen.clearRect(0,0,450,400);
+        const pad = 50, gW = 350, gH = 280, base = 330;
+        gCtxGen.fillStyle = "rgba(51, 154, 240, 0.4)";
+        gCtxGen.beginPath(); gCtxGen.moveTo(pad, base);
+        for(let x=0; x<=gW; x++){
+            let t = (x/gW) * Math.PI;
+            let hCurva = (alfaRel / 1.0) * Math.sin(t) * gH;
+            gCtxGen.lineTo(pad + x, base - hCurva);
+        }
+        gCtxGen.lineTo(pad + gW, base); gCtxGen.fill();
+        gCtxGen.strokeStyle = "#339af0"; gCtxGen.lineWidth = 3; gCtxGen.stroke();
+        gCtxGen.strokeStyle = "#000"; gCtxGen.lineWidth = 2;
+        gCtxGen.beginPath(); gCtxGen.moveTo(pad, 20); gCtxGen.lineTo(pad, base); gCtxGen.lineTo(pad+gW+20, base); gCtxGen.stroke();
+        const pX = pad + (thetaDeg / 180) * gW, pY = base - (dRel / 0.5) * gH;
+        gCtxGen.fillStyle = cruzou ? "#fa5252" : "#40c057";
+        gCtxGen.beginPath(); gCtxGen.arc(pX, pY, 9, 0, Math.PI*2); gCtxGen.fill();
+        gCtxGen.strokeStyle = "#000"; gCtxGen.lineWidth = 2; gCtxGen.stroke();
+        gCtxGen.fillStyle = "#000"; gCtxGen.font = "bold 16px Arial";
+        gCtxGen.fillText("0", pad-10, base+25); gCtxGen.fillText("π", pad+gW-5, base+25);
+        gCtxGen.fillText("β/2", pad-40, base-gH+5);
+        gCtxGen.fillText("θ", pad+gW+15, base+25); gCtxGen.fillText("D", pad-25, 25);
+    }
+    
+    [alfaSlider, aSliderGen, dSliderGen, checkShowAlfa].forEach(s => s.oninput = drawTab6);
+    drawTab6();
+    
+    // ==================== TABELA 7 ====================
+    const integralCanvasGen = document.getElementById('integralCanvasGen');
+    const integralCtxGen = integralCanvasGen.getContext('2d');
+    const alfaSliderGen = document.getElementById('alfaSliderGen');
+    const betaSliderGen = document.getElementById('betaSliderGen');
+    
+    function drawTab7() {
+        integralCtxGen.clearRect(0, 0, integralCanvasGen.width, integralCanvasGen.height);
+        let alfaVal = parseInt(alfaSliderGen.value);
+        let betaVal = parseInt(betaSliderGen.value);
+        if (alfaVal > betaVal) alfaVal = betaVal;
+        const pad = 60;
+        const gW = integralCanvasGen.width - pad * 2;
+        const gH = integralCanvasGen.height - pad * 2;
+        const baseline = integralCanvasGen.height - pad;
+        integralCtxGen.strokeStyle = "#fa5252";
+        integralCtxGen.setLineDash([5, 5]);
+        integralCtxGen.strokeRect(pad, baseline - gH, gW, gH);
+        integralCtxGen.setLineDash([]);
+        const alturaCurva = (alfaVal / betaVal) * gH;
+        integralCtxGen.fillStyle = "rgba(51, 154, 240, 0.4)";
+        integralCtxGen.beginPath();
+        integralCtxGen.moveTo(pad, baseline);
+        for(let x = 0; x <= gW; x++) {
+            let th = (x / gW) * Math.PI;
+            let y = Math.sin(th) * alturaCurva;
+            integralCtxGen.lineTo(pad + x, baseline - y);
+        }
+        integralCtxGen.lineTo(pad + gW, baseline);
+        integralCtxGen.fill();
+        integralCtxGen.strokeStyle = "#1971c2";
+        integralCtxGen.lineWidth = 3;
+        integralCtxGen.stroke();
+        integralCtxGen.fillStyle = "#1971c2";
+        integralCtxGen.font = "italic 16px serif";
+        integralCtxGen.fillText("f(θ) = (α/2) sen(θ)", pad + gW/2 - 60, baseline - alturaCurva - 15);
+        integralCtxGen.strokeStyle = "#000"; integralCtxGen.lineWidth = 2;
+        integralCtxGen.beginPath();
+        integralCtxGen.moveTo(pad, pad - 20); integralCtxGen.lineTo(pad, baseline); integralCtxGen.lineTo(integralCanvasGen.width - 20, baseline);
+        integralCtxGen.stroke();
+        integralCtxGen.fillStyle = "#000"; integralCtxGen.font = "bold 16px Arial";
+        integralCtxGen.fillText("β/2", pad - 45, baseline - gH + 5);
+        integralCtxGen.fillText("0", pad - 10, baseline + 25);
+        integralCtxGen.fillText("π", pad + gW - 5, baseline + 25);
+        integralCtxGen.fillText("θ", integralCanvasGen.width - 15, baseline + 20);
+        integralCtxGen.fillText("D", pad - 25, pad - 10);
+        integralCtxGen.fillStyle = "#1864ab";
+        integralCtxGen.font = "bold 18px Arial";
+        integralCtxGen.fillText("Área = α", pad + gW/2 - 30, baseline - 20);
+    }
+    
+    alfaSliderGen.oninput = drawTab7;
+    betaSliderGen.oninput = drawTab7;
+    drawTab7();
+    
+    if (window.MathJax) MathJax.typeset();
+</script>
+</body>
+</html>
